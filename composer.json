@@ -2,7 +2,7 @@
     "name": "stutzmedien/2fa",
     "type": "wordpress-plugin",
     "description": "Authenticator compatible 2FA for WordPress",
-    "version": "26.0.1",
+    "version": "27.0.0",
     "license": "GPL-2.0-or-later",
     "authors": [
         {
@@ -22,7 +22,7 @@
     },
     "minimum-stability": "alpha",
     "require": {
-        "spomky-labs/otphp": "^11.3",
+        "spomky-labs/otphp": "^11.6.0",
         "endroid/qr-code": "^6.0"
     },
     "require-dev": {
