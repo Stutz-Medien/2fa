@@ -84,7 +84,6 @@ class TotpManager {
 			return false;
 		}
 
-		// OTPHP's leeway is in seconds and must be shorter than one period.
 		$period = $totp->getPeriod();
 		return ( $now - $period >= $totp->getEpoch() && $totp->verify( $code, $now - $period ) )
 			|| $totp->verify( $code, $now + $period );
