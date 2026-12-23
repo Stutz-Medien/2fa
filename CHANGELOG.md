@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 27.0.1 (2026-12-23)
+
+### Fixed
+
+- Login and 2FA setup now accept codes from the previous, current and next 30-second periods to allow for clock differences and typing delays.
+
 ## 27.0.0 (2026-12-08)
 
 ### Security

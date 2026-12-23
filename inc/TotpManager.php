@@ -10,6 +10,7 @@
 namespace Andromeda\TwoFactorAuth;
 
 use OTPHP\TOTP;
+use Psr\Clock\ClockInterface;
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
@@ -18,12 +19,19 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  */
 class TotpManager {
 	/**
+	 * Use the system clock unless a clock is supplied.
+	 *
+	 * @param ClockInterface|null $clock Optional clock shared by generation and verification.
+	 */
+	public function __construct( private readonly ?ClockInterface $clock = null ) {}
+
+	/**
 	 * Generate a new TOTP instance with a random secret.
 	 *
 	 * @return TOTP
 	 */
 	public function generate_totp() {
-		return TOTP::generate();
+		return TOTP::generate( $this->clock );
 	}
 
 	/**
@@ -33,7 +41,7 @@ class TotpManager {
 	 * @return TOTP
 	 */
 	public function create_from_secret( $secret ) {
-		return TOTP::createFromSecret( $secret );
+		return TOTP::createFromSecret( $secret, $this->clock );
 	}
 
 	/**
@@ -57,7 +65,7 @@ class TotpManager {
 	 *
 	 * @param string $secret The TOTP secret.
 	 * @param string $code   The code to verify.
-	 * @param int    $window Time window for verification (default 1 = ±30 seconds).
+	 * @param int    $window Adjacent periods to accept on each side, capped at one. Use 0 for the current period only.
 	 * @return bool
 	 */
 	public function verify_code( $secret, $code, $window = 1 ) {
@@ -66,8 +74,19 @@ class TotpManager {
 		}
 
 		$totp = $this->create_from_secret( $secret );
+		$now  = $this->clock?->now()->getTimestamp() ?? time();
 
-		return $totp->verify( $code, null, $window );
+		if ( $totp->verify( $code, $now ) ) {
+			return true;
+		}
+
+		if ( $window <= 0 ) {
+			return false;
+		}
+
+		$period = $totp->getPeriod();
+		return ( $now - $period >= $totp->getEpoch() && $totp->verify( $code, $now - $period ) )
+			|| $totp->verify( $code, $now + $period );
 	}
 
 	/**
